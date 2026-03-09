@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개념 기반 탐구 프로젝트 설계 웹학습지</title>
+<style>
+  html { scroll-behavior: smooth; }
+  /* ===== CSS Variables ===== */
+  :root {
+    --blue: #2E75B6;
+    --blue-light: #e8f0fe;
+    --blue-dark: #1a3a5c;
+    --green: #2E8B6E;
+    --green-light: #e6f4ee;
+    --green-dark: #1a4a38;
+    --brown: #B87333;
+    --brown-light: #fbf0e4;
+    --brown-dark: #5a3010;
+    --gray-50: #f8f9fa;
+    --gray-100: #f1f3f5;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-400: #ced4da;
+    --gray-500: #adb5bd;
+    --gray-600: #868e96;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --transition: all 0.2s ease;
+  }
+
+  /* ===== Print ===== */
+  @page { size: A4; margin: 10mm 12mm; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; font-size: 9pt; line-height: 1.5; }
+    .toolbar, .add-row-btn, .remove-row-btn, .section-actions, .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    .no-break { page-break-inside: avoid; }
+    .worksheet-container { max-width: 100%; box-shadow: none; border: none; padding: 12px 16px; }
+    textarea { border: none !important; resize: none !important; overflow: hidden !important; background: transparent !important; box-shadow: none !important; }
+    textarea::placeholder { color: transparent !important; }
+    .stage-badge, .sub-num, thead, .footer-bar, .hint-box, .ai-tip, .concept-info {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .info-label { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* 인쇄 시 여백 최적화 */
+    .stage-header { margin: 16px 0 8px 0; }
+    .sub-header { margin: 10px 0 6px 0; }
+    table { margin: 4px 0; }
+    .doc-header { padding-top: 12px; margin-bottom: 14px; }
+    .info-grid { margin: 6px 0; }
+  }
+
+  /* ===== Reset & Base ===== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    font-size: 10pt;
+    color: var(--gray-900);
+    line-height: 1.7;
+    background: linear-gradient(135deg, #f5f7fa 0%, #eef1f5 100%);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ===== Toolbar ===== */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    font-size: 11pt;
+  }
+  .toolbar-left .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--blue), #4a9ade);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14pt; font-weight: 900;
+  }
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 9.5pt;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .tb-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .tb-btn:active { transform: translateY(0); }
+  .tb-btn-primary {
+    background: linear-gradient(135deg, var(--blue), #4a9ade);
+    color: #fff;
+  }
+  .tb-btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+  }
+  .tb-btn-success {
+    background: linear-gradient(135deg, var(--green), #3aab8a);
+    color: #fff;
+  }
+  .tb-btn-danger {
+    background: var(--gray-100);
+    color: #e03131;
+    border: 1px solid #ffc9c9;
+  }
+  .tb-btn-danger:hover { background: #fff5f5; }
+
+  /* ===== Container ===== */
+  .worksheet-container {
+    max-width: 860px;
+    margin: 24px auto;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 36px 40px;
+    border: 1px solid var(--gray-200);
+  }
+
+  /* ===== Header ===== */
+  .doc-header {
+    border-top: 5px solid var(--blue);
+    padding-top: 18px;
+    margin-bottom: 20px;
+  }
+  .doc-header .corner-label {
+    font-size: 8pt;
+    color: var(--gray-500);
+    font-style: italic;
+    letter-spacing: 0.3px;
+    text-align: right;
+    margin-bottom: 4px;
+  }
+  .doc-header h1 {
+    font-size: 18pt;
+    font-weight: 900;
+    color: var(--blue-dark);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .subtitle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 9.5pt;
+    color: var(--gray-600);
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+  .stage-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 14px;
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff !important;
+  }
+  .pill-s1 { background: var(--blue); color: #fff; }
+  .pill-s2 { background: var(--green); color: #fff; }
+  .pill-s3 { background: var(--brown); color: #fff; }
+  .arrow-sep { color: var(--gray-400); font-size: 10pt; }
+
+  /* ===== Stage Headers ===== */
+  .stage-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 14px 0;
+  }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .badge-s1 { background: linear-gradient(135deg, var(--blue), #4a9ade); }
+  .badge-s2 { background: linear-gradient(135deg, var(--green), #3aab8a); }
+  .badge-s3 { background: linear-gradient(135deg, var(--brown), #d4904a); }
+  .stage-title {
+    font-size: 14pt;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  .stage-title.s1 { color: var(--blue); }
+  .stage-title.s2 { color: var(--green); }
+  .stage-title.s3 { color: var(--brown); }
+  .stage-divider {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .div-s1 { background: linear-gradient(to right, var(--blue), var(--blue-light)); }
+  .div-s2 { background: linear-gradient(to right, var(--green), var(--green-light)); }
+  .div-s3 { background: linear-gradient(to right, var(--brown), var(--brown-light)); }
+
+  /* ===== Sub Headers ===== */
+  .sub-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 8px 0;
+  }
+  .sub-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .num-s1 { background: var(--blue); }
+  .num-s2 { background: var(--green); }
+  .num-s3 { background: var(--brown); }
+  .sub-title {
+    font-size: 11.5pt;
+    font-weight: 800;
+    color: var(--gray-800);
+  }
+
+  /* ===== Info Grid ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid #c8d4e8;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .info-item {
+    display: flex;
+    border-bottom: 1px solid #dde4ef;
+    border-right: 1px solid #dde4ef;
+    min-height: 36px;
+  }
+  .info-item:nth-child(2n) { border-right: none; }
+  .info-item:nth-last-child(-n+2) { border-bottom: none; }
+  .info-label {
+    background: #EEF3FA;
+    font-weight: 700;
+    font-size: 9pt;
+    color: var(--blue);
+    padding: 6px 12px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-width: 100px;
+    border-right: 1px solid #dde4ef;
+  }
+  .info-value {
+    flex: 1;
+    padding: 0;
+  }
+  .info-value textarea {
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    border: none;
+    padding: 6px 10px;
+    font-size: 9.5pt;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: none;
+    background: transparent;
+  }
+  .info-value textarea:focus { outline: none; background: #fafbff; }
+  .info-item.full { grid-column: 1 / -1; border-right: none; }
+
+  /* ===== Tables ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 9.5pt;
+  }
+  th {
+    font-weight: 700;
+    text-align: center;
+    font-size: 9pt;
+    padding: 8px 10px;
+    vertical-align: middle;
+  }
+  td {
+    border: 1px solid #c8cdd6;
+    padding: 0;
+    vertical-align: top;
+  }
+  th { border: 1px solid #b0b8c8; }
+
+  .t-s1 th { background: #dce8f5; color: var(--blue-dark); }
+  .t-s1 td { border-color: #c0cfe8; }
+  .t-s2 th { background: #d4ede4; color: var(--green-dark); }
+  .t-s2 td { border-color: #b8d8c8; }
+  .t-s3 th { background: #f5e8d4; color: var(--brown-dark); }
+  .t-s3 td { border-color: #e0c8a8; }
+  .t-kpt th { background: var(--gray-100); color: var(--gray-800); }
+  .t-kpt td { border-color: #ccc; }
+
+  /* ===== Textarea in cells ===== */
+  td textarea {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    padding: 8px 10px;
+    font-size: 9.5pt;
+    font-family: inherit;
+    line-height: 1.65;
+    resize: vertical;
+    background: transparent;
+    transition: background 0.15s;
+  }
+  td textarea:focus {
+    outline: none;
+    background: rgba(46, 117, 182, 0.03);
+  }
+  td textarea::placeholder {
+    color: var(--gray-400);
+    font-style: italic;
+  }
+  td.cell-center textarea {
+    text-align: center;
+  }
+
+  /* ===== GRASPS & WHERETO ===== */
+  .grasps-letter {
+    font-weight: 900;
+    font-size: 15pt;
+    color: var(--green);
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px !important;
+    width: 50px;
+  }
+  .whereto-letter {
+    font-weight: 900;
+    font-size: 14pt;
+    color: var(--brown);
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px !important;
+    width: 50px;
+  }
+  .grasps-meaning, .whereto-meaning {
+    vertical-align: middle;
+    padding: 8px 10px !important;
+    font-size: 9pt;
+  }
+
+  /* ===== Hints & Tips ===== */
+  .hint-box {
+    background: #f0f5fc;
+    border-left: 4px solid var(--blue);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    font-size: 9pt;
+    color: #3a4a6a;
+    margin: 8px 0;
+    line-height: 1.7;
+  }
+  .ai-tip {
+    background: #fffbec;
+    border-left: 4px solid #e0a800;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    font-size: 9pt;
+    color: #5a4800;
+    font-style: italic;
+    margin: 6px 0 10px 0;
+    line-height: 1.7;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .ai-tip b { color: #7a5f00; font-style: normal; }
+  .ai-tip .nlm-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, #fbbc04, #f9ab00);
+    color: #fff;
+    font-size: 8pt;
+    font-weight: 700;
+    font-style: normal;
+    border-radius: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: var(--transition);
+    box-shadow: 0 1px 4px rgba(249, 171, 0, 0.3);
+  }
+  .ai-tip .nlm-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(249, 171, 0, 0.4);
+    background: linear-gradient(135deg, #f9ab00, #e69900);
+  }
+
+  /* ===== Concept Info ===== */
+  .concept-info {
+    background: #f5f8fd;
+    border: 1px solid #c8d8ee;
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 9pt;
+    line-height: 1.8;
+  }
+  .concept-info h4 {
+    color: var(--blue);
+    font-size: 10pt;
+    margin-bottom: 8px;
+  }
+  .concept-info .item-title { font-weight: 700; color: var(--gray-800); margin-top: 6px; display: block; }
+  .concept-info .indent { padding-left: 16px; color: var(--gray-700); margin: 2px 0; display: block; }
+
+  /* ===== Input Line ===== */
+  .input-line-wrap {
+    margin: 6px 0;
+  }
+  .input-line-wrap label {
+    display: block;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 4px;
+  }
+  .input-line-wrap label span {
+    font-weight: 400;
+    color: var(--gray-600);
+    font-size: 8.5pt;
+  }
+  .input-line-wrap textarea {
+    width: 100%;
+    min-height: 44px;
+    border: 1px dashed var(--gray-400);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 10pt;
+    font-family: inherit;
+    line-height: 1.7;
+    resize: vertical;
+    transition: var(--transition);
+  }
+  .input-line-wrap textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    border-style: solid;
+    box-shadow: 0 0 0 3px rgba(46, 117, 182, 0.1);
+    background: #fafbff;
+  }
+  .input-line-wrap textarea::placeholder {
+    color: var(--gray-400);
+    font-style: italic;
+  }
+
+  /* ===== Lens Table ===== */
+  .lens-th {
+    background: #dce8f5;
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 9pt;
+    padding: 10px 14px !important;
+    vertical-align: middle;
+    border: 1px solid #b0c4de;
+    width: 28%;
+  }
+  .lens-td {
+    border: 1px solid #c0cfe8;
+    padding: 0;
+    vertical-align: top;
+  }
+  .lens-td textarea {
+    min-height: 52px;
+  }
+
+  /* ===== Add/Remove Row Buttons ===== */
+  .table-actions {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0 4px 0;
+  }
+  .add-row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border: 1px dashed var(--gray-400);
+    border-radius: var(--radius-sm);
+    background: var(--gray-50);
+    color: var(--gray-600);
+    font-size: 8.5pt;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .add-row-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-light);
+  }
+  /* ===== Row Action Buttons ===== */
+  .row-actions-wrap {
+    overflow: visible;
+  }
+  .row-actions-wrap tbody td:last-child {
+    position: relative;
+  }
+  .row-actions {
+    position: absolute;
+    right: -32px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 10;
+  }
+  /* JS가 .row-hover 토글 (PC), 터치가 .row-active 토글 (모바일) */
+  .row-actions-wrap tbody tr.row-hover .row-actions,
+  .row-actions-wrap tbody tr.row-active .row-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .row-act-btn {
+    width: 22px; height: 22px;
+    border: 1px solid var(--gray-300);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.95);
+    color: var(--gray-600);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    padding: 0;
+    line-height: 1;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .row-act-btn:hover {
+    background: var(--blue-light);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .row-act-btn.act-delete:hover {
+    background: #fee2e2;
+    border-color: #e03131;
+    color: #e03131;
+  }
+  .row-act-btn.act-insert:hover {
+    background: #e6f4ee;
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .row-act-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .row-act-btn {
+      width: 20px; height: 20px;
+      font-size: 11px;
+    }
+  }
+  @media print {
+    .row-actions { display: none !important; }
+  }
+
+  /* ===== Description text ===== */
+  .desc-text {
+    font-size: 9pt;
+    color: var(--gray-600);
+    font-style: italic;
+    margin: 4px 0 10px 4px;
+  }
+
+  /* ===== Page Labels ===== */
+  .page-label {
+    text-align: right;
+    font-size: 8pt;
+    color: var(--gray-400);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+
+  /* ===== Footer ===== */
+  .footer-bar {
+    margin-top: 28px;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, var(--blue-dark), #2a5580);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5pt;
+  }
+  .footer-bar .left { font-weight: 700; letter-spacing: 0.3px; }
+  .footer-bar .right { opacity: 0.75; font-style: italic; }
+
+  /* ===== Strand center ===== */
+  .strand-label {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 700;
+    color: var(--brown);
+    background: transparent;
+    font-size: 9pt;
+    padding: 8px !important;
+    transition: background 0.3s ease;
+  }
+  .strand-label.has-value {
+    background: #fef8f0;
+  }
+  .strand-label textarea {
+    text-align: center;
+    font-weight: 700;
+    color: var(--brown);
+    background: transparent;
+  }
+
+  /* ===== Checkbox Cells ===== */
+  .check-cell {
+    padding: 8px 10px !important;
+  }
+  .check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 9pt;
+    cursor: pointer;
+  }
+  .check-label input[type="checkbox"] {
+    width: 16px; height: 16px;
+    margin-top: 2px;
+    accent-color: var(--brown);
+    cursor: pointer;
+  }
+
+  /* ===== Save Status ===== */
+  .save-status {
+    font-size: 8pt;
+    color: var(--gray-500);
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--gray-100);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .save-status.saved { color: var(--green); background: #e6f4ee; }
+
+  /* ===== Export Dropdown ===== */
+  .export-wrap {
+    position: relative;
+  }
+  .export-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    min-width: 280px;
+    z-index: 150;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+  .export-dropdown.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .export-dropdown .dd-section-label {
+    padding: 10px 16px 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .export-dropdown .dd-divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 4px 0;
+  }
+  .export-dropdown .dd-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+  }
+  .export-dropdown .dd-item:hover {
+    background: var(--gray-50);
+  }
+  .export-dropdown .dd-item:active {
+    background: var(--gray-100);
+  }
+  .export-dropdown .dd-icon {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+  .dd-icon-green { background: #e6f4ee; }
+  .dd-icon-blue { background: var(--blue-light); }
+  .dd-icon-indigo { background: #eef0ff; }
+  .export-dropdown .dd-text {
+    flex: 1;
+  }
+  .export-dropdown .dd-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--gray-800);
+    display: block;
+    line-height: 1.3;
+  }
+  .export-dropdown .dd-desc {
+    font-size: 8pt;
+    color: var(--gray-500);
+    display: block;
+    margin-top: 1px;
+    line-height: 1.4;
+  }
+
+  /* ===== Toast Notification ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--gray-800);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-size: 9.5pt;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* ===== Table scroll wrapper (모바일 가로 스크롤) ===== */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 8px 0;
+    padding-right: 36px; /* room for row-actions buttons (32px + 4px buffer) */
+  }
+  .table-scroll table {
+    margin: 0;
+    min-width: 640px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .worksheet-container { padding: 20px; margin: 12px; border-radius: var(--radius-md); }
+    .toolbar { padding: 8px 16px; flex-wrap: wrap; }
+    .toolbar-left { font-size: 10pt; }
+    .tb-btn { padding: 6px 12px; font-size: 8.5pt; }
+    .info-grid { grid-template-columns: 1fr; }
+    .info-item:nth-child(2n) { border-right: none; }
+    .info-item { border-right: none !important; }
+  }
+
+  /* ===== 태블릿 분할 화면 (≤600px) ===== */
+  @media (max-width: 600px) {
+    /* 컨테이너 */
+    .worksheet-container { padding: 10px; margin: 6px; }
+
+    /* 툴바 컴팩트 */
+    .toolbar { padding: 6px 10px; }
+    .toolbar-left { font-size: 9pt; gap: 6px; }
+    .logo-icon { width: 26px; height: 26px; font-size: 11pt; border-radius: 6px; }
+    .tb-btn { padding: 5px 8px; font-size: 8pt; }
+
+    /* 문서 헤더 */
+    .doc-header h1 { font-size: 14pt; }
+    .doc-header .meta-info { font-size: 8.5pt; }
+
+    /* 단계 헤더 */
+    .stage-header { padding: 10px; gap: 10px; }
+    .stage-badge { width: 36px; height: 36px; font-size: 9pt; }
+    .stage-title { font-size: 13pt; }
+
+    /* 소제목 */
+    .sub-header { padding: 6px 10px; }
+    .sub-num { width: 22px; height: 22px; font-size: 7.5pt; }
+    .sub-title { font-size: 10pt; }
+
+    /* 테이블 */
+    table { font-size: 8.5pt; }
+    th { font-size: 8pt; padding: 5px 4px; }
+    td textarea { font-size: 8.5pt; padding: 5px 6px; min-height: 38px; line-height: 1.55; }
+
+    /* 테이블 스크롤 min-width 축소 */
+    .table-scroll table { min-width: 500px; }
+
+    /* 학습흐름 5열 테이블 비율 조정 */
+    #flowTable th:first-child,
+    #flowTable td:first-child { width: 7%; }
+    #flowTable th:nth-child(5),
+    #flowTable td:nth-child(5) { width: 8%; }
+
+    /* 힌트/팁 */
+    .hint-box, .ai-tip { font-size: 8pt; padding: 8px 10px; }
+    .desc-text { font-size: 8.5pt; margin: 4px 0; }
+
+    /* 개념 렌즈 등 */
+    .concept-badge { font-size: 8pt; padding: 4px 10px; }
+    .concept-info td { font-size: 8pt; }
+    .lens-td textarea { min-height: 44px; }
+
+    /* GRASPS/WHERETO */
+    .grasps-letter, .whereto-letter { font-size: 11pt; padding: 4px 8px; }
+    .grasps-meaning, .whereto-meaning { font-size: 8pt; padding: 4px 6px; }
+
+    /* 예시 패널 */
+    .example-toggle { padding: 10px 14px; }
+    .example-toggle-left span:first-child { font-size: 12pt; }
+    .example-inner { padding: 10px; }
+    .example-inner table { font-size: 8pt; }
+    .example-inner th, .example-inner td { padding: 4px 5px; }
+
+    /* 행 추가 버튼 */
+    .add-row-btn { font-size: 8pt; padding: 6px 14px; }
+
+    /* 행 액션 버튼 */
+    .row-actions { right: -28px; }
+    .row-act-btn { width: 18px; height: 18px; font-size: 10px; }
+  }
+
+  /* ===== Example Panel ===== */
+  .example-banner {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border: 2px solid #ff9800;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .example-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .example-toggle:hover { background: rgba(255,152,0,0.08); }
+  .example-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .example-toggle-left .example-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #ff9800, #ffa726);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; font-weight: 900;
+    box-shadow: 0 2px 6px rgba(255,152,0,0.3);
+  }
+  .example-toggle-left .example-title {
+    font-size: 11pt;
+    font-weight: 800;
+    color: #e65100;
+    letter-spacing: -0.3px;
+  }
+  .example-toggle-left .example-subtitle {
+    font-size: 8.5pt;
+    color: #bf360c;
+    margin-top: 1px;
+  }
+  .example-arrow {
+    font-size: 18px;
+    color: #e65100;
+    transition: transform 0.3s ease;
+    font-weight: 700;
+  }
+  .example-banner.open .example-arrow {
+    transform: rotate(180deg);
+  }
+  .example-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .example-banner.open .example-content {
+    max-height: 8000px;
+  }
+  .example-inner {
+    padding: 0 20px 20px;
+    border-top: 1px dashed #ffb74d;
+  }
+  .example-inner .ex-label {
+    display: inline-block;
+    background: #ff9800;
+    color: #fff;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin: 14px 0 8px 0;
+    letter-spacing: 0.5px;
+  }
+  .example-inner .ex-stage {
+    font-size: 11pt;
+    font-weight: 900;
+    padding: 8px 14px;
+    margin: 14px 0 8px 0;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .example-inner .ex-stage.bg1 { background: var(--blue); }
+  .example-inner .ex-stage.bg2 { background: var(--green); }
+  .example-inner .ex-stage.bg3 { background: var(--brown); }
+  .example-inner .ex-sub {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 12px 0 6px 0;
+  }
+  .example-inner .ex-sub.s1 { color: var(--blue); }
+  .example-inner .ex-sub.s2 { color: var(--green); }
+  .example-inner .ex-sub.s3 { color: var(--brown); }
+  .example-inner table {
+    font-size: 9pt;
+    margin: 6px 0 10px 0;
+  }
+  .example-inner th {
+    font-size: 8.5pt;
+    padding: 6px 8px;
+  }
+  .example-inner td {
+    padding: 5px 8px;
+    font-size: 9pt;
+    line-height: 1.6;
+  }
+  .example-inner .ex-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+    font-size: 9.5pt;
+    margin: 8px 0;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.6);
+    border-radius: var(--radius-sm);
+  }
+  .example-inner .ex-info b {
+    color: var(--gray-700);
+    min-width: 90px;
+    display: inline-block;
+  }
+  .example-inner .ex-idea {
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.6);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 6px 0;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+  .example-inner .ex-eq {
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.6);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 6px 0;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .example-inner .ex-hint {
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 8.5pt;
+    color: #666;
+    margin: 6px 0;
+  }
+  .example-inner .ex-tag {
+    font-size: 7.5pt;
+    color: #666;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .example-inner .ex-kpt th {
+    background: #f5e6d0;
+  }
+  @media print {
+    .example-banner { display: none !important; }
+  }
+
+  /* ===== Autogrow textarea style ===== */
+  textarea.autogrow {
+    overflow: hidden;
+  }
+</style>
+<style id="notebooklm-styles">
+    .notebooklm-link-selectable {
+      cursor: pointer !important;
+      position: relative;
+      z-index: 10000;
+      transition: background-color 0.2s ease;
+    }
+    
+    .notebooklm-link-selectable:hover {
+      background-color: rgba(255, 0, 0, 0.1) !important;
+      outline: 1px solid rgba(255, 0, 0, 0.5) !important;
+    }
+    
+    .notebooklm-link-selected {
+      background-color: rgba(0, 123, 255, 0.2) !important;
+      outline: 2px solid rgba(0, 123, 255, 0.5) !important;
+    }
+    
+    .notebooklm-link-success {
+      background-color: rgba(40, 167, 69, 0.2) !important;
+      outline: 2px solid rgba(40, 167, 69, 0.8) !important;
+    }
+    
+    .notebooklm-link-failed {
+      background-color: rgba(220, 53, 69, 0.2) !important;
+      outline: 2px solid rgba(220, 53, 69, 0.8) !important;
+    }
+    
+    body.chrome-ext-highlight-mode {
+      cursor: crosshair !important;
+    }
+  </style><style wxt-shadow-root-document-styles="tiebvuk4d49">@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-duration{syntax:"*";inherits:false}@property --tw-ease{syntax:"*";inherits:false}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}</style></head>
+<body>
+
+<!-- ===== Toolbar ===== -->
+
+
+<!-- ===== Main Container ===== -->
+<div class="worksheet-container" id="worksheetContainer">
+
+  <!-- ===== Cover Header ===== -->
+  <div class="doc-header">
+    <div class="corner-label">개념기반수업설계 AI로 날개를 달다</div>
+    <h1>개념 기반 탐구 프로젝트 설계 워크시트</h1>
+    <div class="subtitle-row">
+      <span>백워드 설계 3단계</span>
+      <span class="arrow-sep">:</span>
+      <a href="#stage1" class="stage-pill pill-s1">1단계 바라는 결과</a>
+      <span class="arrow-sep">→</span>
+      <a href="#stage2" class="stage-pill pill-s2">2단계 증거 결정</a>
+      <span class="arrow-sep">→</span>
+      <a href="#stage3" class="stage-pill pill-s3">3단계 학습 경험</a>
+    </div>
+  </div>
+
+  <!-- ===== Example Panel ===== -->
+  
+
+  <!-- ===== Basic Info ===== -->
+  <div class="sub-header">
+    <span class="sub-title" style="color:var(--blue-dark);">📋 기본 정보</span>
+  </div>
+
+  <table class="t-s1 row-actions-wrap" id="basicInfoTable">
+    <thead>
+      <tr>
+        <th style="width:14%">교과</th>
+        <th style="width:20%">성취기준 코드</th>
+        <th style="width:51%">성취기준 내용 (요약)</th>
+        <th style="width:15%">차시</th>
+      </tr>
+    </thead>
+    <tbody id="basicInfoBody">
+      <tr class="">
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">도덕</div></td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);"> [4도01-02]</div></td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직의 의미를 알고 모범적인 사례를 탐색하여 바르게 행동하려는 태도를 기른다.</div></td>
+        <td class="cell-center"><div style="text-align: center; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(153, 153, 153); font-style: italic;">5</div></td>
+      </tr>
+    </tbody>
+  </table>
+  
+
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="info-label">총 차시</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">4</div></div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">학년</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">4학년</div></div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">기간</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">3월 2주~4월 1주</div></div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">협력팀원</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(153, 153, 153); font-style: italic;">팀원 이름</div></div>
+    </div>
+    <div class="info-item full">
+      <div class="info-label">프로젝트/단원명</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">바르고 곧은 길</div></div>
+    </div>
+    <div class="info-item full">
+      <div class="info-label">관련 핵심역량</div>
+      <div class="info-value"><div style="height: 53px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);"> 자기관리 역량 [주]  공감소통 역량 [보조]   공동체 역량 [부가]</div></div>
+    </div>
+  </div>
+
+  <div class="ai-tip" style="background:#f0f0ff; border-left-color:#5c6bc0; color:#3a3a6a;">
+    <span><b>📘 대구미래역량</b>&nbsp; 공감소통·창의융합·자기관리·공동체 — 대구 4대 핵심역량에 대한 배경지식과 상세 내용을 확인하세요.</span>
+    <a class="nlm-link" style="background:linear-gradient(135deg,#5c6bc0,#7986cb); box-shadow:0 1px 4px rgba(92,107,192,0.3);" href="https://dge0110-my.sharepoint.com/:p:/g/personal/plusiam_o365_dg-gamcheon_es_kr/IQD9wso7M5-dS5qSfjfw_xQgAZoIqph_RDWTrA3wMgck0EE?e=rudY6B" target="_blank" rel="noopener">📘 역량 자료 열기</a>
+  </div>
+
+  <div class="hint-box">💡 성취기준 코드란? [4도02-01] = 4학년, 도덕, 02번째 영역, 01번 기준. 융합 프로젝트는 2개 이상 교과의 성취기준을 함께 씁니다.</div>
+  <div class="ai-tip"><span><b>🤖 NotebookLM</b>&nbsp; 교육과정 문서를 업로드하면 아래와 같은 질문으로 활용할 수 있습니다.<br>• '초3 가족에 관한 도덕과 성취기준 찾아줘'<br>• '도덕 4학년 자기 존중 영역의 핵심 아이디어와 내용요소를 정리해줘'<br>• '이 성취기준들을 관통하는 상위 개념은 무엇일까?'</span><a class="nlm-link" href="https://notebooklm.google.com/notebook/bd163358-a9d5-45f2-8007-5eacab2f2dd4" target="_blank" rel="noopener">📒 NotebookLM 열기</a></div>
+
+  <!-- ===== Stage 1 ===== -->
+  <div class="stage-header" id="stage1">
+    <div class="stage-badge badge-s1">1<br>단계</div>
+    <div class="stage-title s1">바라는 결과 확인</div>
+    <div class="stage-divider div-s1"></div>
+  </div>
+
+  <div class="sub-header">
+    <span class="sub-num num-s1">①</span>
+    <span class="sub-title">교육과정 분석 (교과별)</span>
+  </div>
+  <p class="desc-text">각 참여 교과의 핵심 아이디어와 내용요소를 교과별로 분해합니다.</p>
+
+  <table class="t-s1 row-actions-wrap" id="curriculumTable">
+    <thead>
+      <tr>
+        <th style="width:11%">교과</th>
+        <th style="width:24%">핵심 아이디어<br>(영역 수준, 원문)</th>
+        <th style="width:21%">지식·이해<br>(Know)</th>
+        <th style="width:22%">과정·기능<br>(Do)</th>
+        <th style="width:22%">가치·태도<br>(Be)</th>
+      </tr>
+    </thead>
+    <tbody id="curriculumBody">
+      <tr class="">
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">도덕</div></td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">성실은 도덕적 가치와 덕목을 일관되게 추구하도록 하여 도덕적 삶으로 이끈다.</div></td>
+        <td><div style="height: 162px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">어떤 사람을 정직한 사람이라고 하는가? 
+*사실적 지식: 정직의 의미, 정직한 행동의 사례(모범적 사례)
+*개념적 지식: 정직, 바름, 태도, 떳떳함, 선택</div></td>
+        <td><div style="height: 225px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직한 행동 찾아보기
+* 핵심 동사: 알다(이해) → 탐색하다(분석) → 기른다(내면화)
+*사고 수준: 이해 → 분석 → 가치 내면화로 이어지는 상향 구조
+*단순 암기형이 아닌 사례 탐색을 통한 귀납적 이해를 요구</div></td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직하게 행동하려는 자세</div></td>
+      </tr>
+    </tbody>
+  </table>
+  
+  <div class="hint-box">💡 융합 프로젝트에서는 교과마다 핵심 아이디어와 내용요소가 다릅니다. 각 교과의 내용 체계표에서 해당 영역의 핵심 아이디어를 찾아 교과별로 기록하세요.</div>
+
+  <!-- ===== Page 2 ===== -->
+  <div class="page-break"></div>
+  <div class="page-label">1단계 계속</div>
+
+  <div class="sub-header">
+    <span class="sub-num num-s1">②</span>
+    <span class="sub-title">개념 설계</span>
+  </div>
+
+  <table class="t-s1" style="margin-bottom:10px;">
+    <tbody>
+      <tr>
+        <td class="lens-th">매크로 개념<br><span style="font-weight:normal;font-size:8pt;">(= 개념적 렌즈)<br>대구 8대 / IB 7개</span></td>
+        <td class="lens-td"><div style="height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">[IB 핵심개념] 책임(Responsibility) 원인(Causation) [부] 관점(Perspective) [부]
+
+[대구 미래역량 기반 개념적 렌즈]
+정체성, 책임</div></td>
+      </tr>
+      <tr>
+        <td class="lens-th">마이크로 개념<br><span style="font-weight:normal;font-size:8pt;">(교과별 하위 개념)</span></td>
+        <td class="lens-td"><div style="height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">[IB 관련 개념]
+  신뢰(trust), 일관성(integrity), 선택(choice), 결과(consequence), 정체성(identity)
+
+[대구 미래역량 기반 교과 하위 개념]
+정직, 자아 존중, 일관성, 떳떳함, 신뢰</div></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="hint-box">💡 개념의 위계: 매크로 개념(개념적 렌즈, 가장 추상적) → 마이크로 개념(교과별 하위 개념, 구체적)</div>
+
+  <div class="sub-header" style="margin-top:20px;">
+    <span class="sub-num num-s1">③</span>
+    <span class="sub-title">단원 핵심아이디어 + 핵심 질문 (단원 수준, 각 1개)</span>
+  </div>
+
+  <div class="input-line-wrap">
+    <label>단원 핵심아이디어 (Central Idea) <span>— 단원 전체를 관통하는 최상위 일반화 1개</span></label>
+    <div style="height: 65px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">"정직한 선택은 자신에 대한 책임이며, 그 일관성이 신뢰와 바른 삶을 만들어 간다."</div>
+  </div>
+
+  <div class="input-line-wrap" style="margin-top:14px;">
+    <label>핵심 질문 (Overarching EQ) <span>— 단원 전체를 이끄는 포괄적 열린 질문 1개</span></label>
+    <div style="height: 65px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">나의 선택은 나를 어떤 사람으로 만들까?</div>
+  </div>
+
+  <div class="hint-box" style="margin-top:10px;">💡 ③ 단원 핵심아이디어·핵심 질문은 단원의 '큰 그림'입니다. ④ 스트랜드의 하위 아이디어·안내 질문이 이를 구체화합니다.</div>
+
+  <div class="sub-header" style="margin-top:20px;">
+    <span class="sub-num num-s1">④</span>
+    <span class="sub-title">스트랜드별 하위 아이디어 + 안내 질문</span>
+  </div>
+
+  <table class="t-s1 row-actions-wrap" id="strandTable">
+    <thead>
+      <tr>
+        <th style="width:20%">스트랜드</th>
+        <th style="width:40%">하위 아이디어 (일반화)</th>
+        <th style="width:40%">안내 질문 (Guiding Questions)</th>
+      </tr>
+    </thead>
+    <tbody id="strandBody">
+      <tr class="">
+        <td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 60px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">정직의 의미와 모습 — 정직이란 무엇이며 어떤 상황에서 나타나는가? (형태)</div></td>
+        <td><div style="min-height: 60px; height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">"정직은 사실을 있는 그대로 드러내는 행동을 넘어, 누가 보지 않아도 자신에게 떳떳한 일관된 태도를 형성한다."
+강한 동사: 형성한다 / 개념 연결: 정직 ↔ 일관성 ↔ 떳떳함</div></td>
+        <td><div style="min-height: 60px; height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">(사실) 정직한 사람은 어떻게 행동하는가? 어떤 상황에서 정직이 필요한가?
+(개념) 거짓말을 하지 않는 것과 정직한 것은 같은가? 정직은 어떤 모습으로 나타나는가?
+(논쟁) 아무도 모른다면 굳이 정직해야 할까?</div></td>
+      </tr>
+      <tr class="">
+        <td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 60px; height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">정직과 거짓이 만드는 결과 — 정직/거짓의 선택이 나와 주변에 어떤 영향을 주는가?
+ (원인)</div></td>
+        <td><div style="min-height: 60px; height: 141px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">"정직한 선택과 거짓된 선택은 자신과 관계 속에서 서로 다른 결과를 초래하며, 그 차이가 신뢰의 형성을 좌우한다."
+
+강한 동사: 초래하며, 좌우한다 / 개념 연결: 선택 ↔ 결과 ↔ 신뢰</div></td>
+        <td><div style="min-height: 60px; height: 141px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">(사실) 정직하게 말했을 때와 모른 척했을 때, 각각 어떤 일이 생기는가?
+(개념) 선의의 거짓말은 정직한 선택인가? 정직과 친절이 충돌할 때 무엇을 우선해야 하는가?
+(논쟁) 상대방이 상처받는다면, 사실을 말하지 않는 것이 더 나은 선택일까?</div></td>
+      </tr>
+      <tr class="">
+        <td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 60px; height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">정직한 삶을 살아가는 방법 — 어려운 상황에서도 정직을 지키려면 어떻게 해야 하는가? (책임)</div></td>
+        <td><div style="min-height: 60px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">"정직을 실천하려는 의지는 어려운 상황에서도 자신에 대한 책임을 선택함으로써 강화된다."
+
+강한 동사: 강화된다 / 개념 연결: 의지 ↔ 책임 ↔ 실천</div></td>
+        <td><div style="min-height: 60px; height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">(사실) 우리 일상에서 정직이 필요한 순간은 언제인가?
+(개념）정직하기 어려운 상황에서 사람들은 왜 거짓을 선택하는가? 정직한 선택을 돕는 것은 무엇인가?
+（논쟁）정직은 훈련으로 길러질 수 있는가, 아니면 타고난 성품인가?</div></td>
+      </tr>
+    </tbody>
+  </table>
+  
+  <div class="hint-box">💡 단원당 일반화는 3개 이상 작성합니다. 각 스트랜드에 하위 일반화 1개 + 안내 질문(Topical EQ) 2~4개를 배치합니다. '개념 형성 → 표현 확장 → 행동 확장' 흐름을 참고하세요.</div>
+
+  <div class="concept-info no-break">
+    <h4>📌 일반화 문장 작성 원리</h4>
+    <span class="item-title">▸ 구조: 개념 + 개념 + 강한 동사</span>
+    <span class="indent">2개 이상의 개념을 관계 설명의 힘이 큰 동사로 연결한다.</span>
+    <span class="item-title" style="margin-top:8px;">▸ 작성 규칙</span>
+    <span class="indent">• 현재 시제로 작성하며, 시공을 초월해 전이 가능해야 한다.</span>
+    <span class="indent">• 고유명사, 과거 시제를 사용하지 않는다.</span>
+    <span class="indent">• 약한 동사(~이다, 갖다, 영향을 미치다)를 피하고 강한 동사를 사용한다.</span>
+    <span class="item-title" style="margin-top:8px;">▸ 강한 동사 예시</span>
+    <span class="indent">촉진하다, 감소시키다, 증가시키다, 향상시키다, 초래하다, 밝히다, 변형시키다, 확대하다</span>
+    <span class="item-title" style="margin-top:8px;">▸ 심화 방법</span>
+    <span class="indent">How?(어떻게) → Why?(왜) → So what?(그래서) 질문으로 일반화의 수준을 높인다.</span>
+  </div>
+
+  <div class="concept-info no-break">
+    <h4>📌 핵심 질문과 안내 질문의 구분 — 에릭슨의 개념기반 질문 체계</h4>
+    <span class="item-title">▸ 핵심 질문 (Essential Question)</span>
+    <span class="indent">단원 전체의 방향을 설정하는 거시적 질문. 시공을 초월해 사고와 탐구를 자극하며, 영속적 이해(일반화)에 도달하도록 유도한다.</span>
+    <span class="item-title" style="margin-top:8px;">▸ 안내 질문 (Guiding Questions) — 에릭슨의 3유형</span>
+    <span class="indent">각 일반화별로 사실·개념·논쟁 질문을 조합하여 3~5개를 배치한다.</span>
+    <span class="indent">① <b>사실 질문 (Factual)</b>: 누가, 무엇을, 언제, 어디서? — 정답이 있는 질문으로 개념 이해에 필요한 구체적 사실·지식을 확인한다.</span>
+    <span class="indent">② <b>개념 질문 (Conceptual)</b>: 왜? 어떻게? — 정답이 정해져 있지 않으며, 사실을 넘어 개념 간 관계를 탐색하여 일반화(전이 가능한 이해)에 도달하게 한다.</span>
+    <span class="indent">③ <b>논쟁/추론 질문 (Debatable)</b>: 과연 ~할까? — 다양한 답이 가능한 열린 질문으로, 학습한 개념을 바탕으로 가치 판단과 새로운 상황으로의 전이를 유도한다.</span>
+  </div>
+
+  <!-- ===== Stage 2 ===== -->
+  <div class="page-break"></div>
+  <div class="page-label">2단계</div>
+
+  <div class="stage-header" id="stage2">
+    <div class="stage-badge badge-s2">2<br>단계</div>
+    <div class="stage-title s2">증거 결정</div>
+    <div class="stage-divider div-s2"></div>
+  </div>
+
+  <div class="sub-header">
+    <span class="sub-num num-s2">⑤</span>
+    <span class="sub-title">GRASPS 수행과제</span>
+  </div>
+
+  <table class="t-s2">
+    <thead>
+      <tr>
+        <th style="width:7%">요소</th>
+        <th style="width:20%">의미</th>
+        <th style="width:73%">내용</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="grasps-letter">G</td>
+        <td class="grasps-meaning">목표/도전 과제</td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직과 거짓 사이에서 갈등하는 친구에게, 왜 정직한 선택이 더 나은지를 설득력 있게 설명하는 것.
+단순히 "정직해야 해"가 아니라, 정직이 자신과 관계에 어떤 영향을 주는지 근거를 들어 이야기한다.</div></td>
+      </tr>
+      <tr>
+        <td class="grasps-letter">R</td>
+        <td class="grasps-meaning">학생의 역할</td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">"정직 상담사"
+우리 반의 고민 상담소에서 정직 문제로 고민하는 친구의 편지를 받고 답장을 쓰는 역할.</div></td>
+      </tr>
+      <tr>
+        <td class="grasps-letter">A</td>
+        <td class="grasps-meaning">대상/청중</td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직과 거짓 사이에서 진짜로 고민하는 가상의 친구 "민준이".
+민준이의 고민 편지는 교사가 제시한다 (아래 상황 참고).</div></td>
+      </tr>
+      <tr>
+        <td class="grasps-letter">S</td>
+        <td class="grasps-meaning">실제적 맥락/상황</td>
+        <td><div style="height: 141px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">민준이의 고민 편지:
+"나는 오늘 미술 시간에 친구 지우의 색연필을 실수로 부러뜨렸어. 지우는 아직 몰라. 사실대로 말하면 지우가 화낼 것 같고, 그냥 모른 척하면 들킬 것 같기도 해. 어떻게 해야 할지 모르겠어. 너라면 어떻게 할 것 같아?"
+
+이 상황은 의도하지 않은 잘못 + 들킬 가능성의 불확실성이라는 현실적 갈등을 담고 있음</div></td>
+      </tr>
+      <tr>
+        <td class="grasps-letter">P</td>
+        <td class="grasps-meaning">산출물/수행</td>
+        <td><div style="height: 162px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">"정직 답장 카드" (편지 형식, A5 크기)
+
+민준이에게 어떻게 하면 좋을지 조언하는 내용
+조언의 이유 (정직이 왜 나은지, 어떤 결과가 생기는지)
+정직한 선택이 어렵다는 것을 공감하는 말
+자신의 경험이나 생각을 한 문장으로 담은 정직 다짐
+※ 단순히 "정직해야 해"라고만 쓰는 것은 불충분. 반드시 이유와 근거가 포함되어야 합니다.</div></td>
+      </tr>
+      <tr>
+        <td class="grasps-letter">S</td>
+        <td class="grasps-meaning">평가 준거</td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">개념 이해 - 정직이 무엇인지, 왜 중요한지 안다
+인과 사고 - 정직/거짓 선택이 가져오는 결과를 연결 지어 생각한다
+전이, 내면화 - 개념을 자신의 삶과 연결하여 자기 언어로 표현한다</div></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="hint-box">💡 수행과제는 핵심 아이디어의 이해를 '전이'하여 드러낼 수 있어야 합니다. 단순 암기로 해결되는 과제는 수행과제가 아닙니다.</div>
+
+  <div class="sub-header" style="margin-top:20px;">
+    <span class="sub-num num-s2">⑥</span>
+    <span class="sub-title">루브릭</span>
+  </div>
+
+  <div class="table-scroll">
+  <table class="t-s2 row-actions-wrap" id="rubricTable">
+    <thead>
+      <tr>
+        <th style="width:34%">평가 요소</th>
+        <th style="width:22%">잘함 ★★★</th>
+        <th style="width:22%">보통 ★★</th>
+        <th style="width:22%">노력 요함 ★</th>
+      </tr>
+    </thead>
+    <tbody id="rubricBody">
+      <tr class="">
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">① 정직의 의미 이해</div></td>
+        <td><div style="height: 121px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직이 무엇인지 자신의 말로 설명하고, 단순히 "거짓말 안 하기"를 넘어 떳떳함·일관성 등 개념과 연결하여 표현함</div></td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직의 의미를 언급하지만 교과서 표현을 그대로 옮기는 수준에 머묾</div></td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직해야 한다고 썼지만 그 의미에 대한 설명이 없음</div></td>
+      </tr>
+      <tr class="">
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">② 원인과 결과 사고</div></td>
+        <td><div style="height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">정직한 선택 또는 모른 척하는 선택이 자신과 관계에 어떤 결과를 가져오는지 구체적으로 서술함</div></td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">결과를 언급하지만 "혼난다", "나빠진다"처럼 막연하거나 한 방향만 다룸</div></td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">결과에 대한 언급 없이 "정직해야 해"라는 단정만 있음</div></td>
+      </tr>
+      <tr class="">
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">③ 공감과 설득</div></td>
+        <td><div style="height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">민준이의 어려움과 두려움을 충분히 공감하면서도, 정직한 선택을 이유와 함께 설득력 있게 권유함</div></td>
+        <td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">공감 또는 설득 중 하나만 있거나, 둘 다 있지만 연결이 어색함</div></td>
+        <td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">공감 없이 일방적으로 "그냥 말해"라고만 씀</div></td>
+      </tr><tr class=""><td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">④ 자기 연결·다짐</div></td><td><div style="height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">자신의 경험이나 생각을 솔직하게 담아 진솔한 정직 다짐을 표현함 (형식적이지 않음)</div></td><td><div style="height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">다짐은 있지만 "앞으로 정직하게 살겠습니다"처럼 상투적 표현에 그침</div></td><td><div style="height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 48px; color: rgb(26, 26, 26);">다짐이 없거나 한 단어 수준</div></td></tr>
+    </tbody>
+  </table>
+  </div><!-- /.table-scroll -->
+  
+  <div class="hint-box">💡 루브릭의 평가 요소는 수행과제의 준거(S)에서 도출합니다. 지식·이해(Know) / 과정·기능(Do) / 가치·태도(Be)를 고르게 반영하세요.</div>
+
+  <!-- ===== Stage 3 ===== -->
+  <div class="page-break"></div>
+  <div class="page-label">3단계</div>
+
+  <div class="stage-header" id="stage3">
+    <div class="stage-badge badge-s3">3<br>단계</div>
+    <div class="stage-title s3">학습 경험 계획</div>
+    <div class="stage-divider div-s3"></div>
+  </div>
+
+  <div class="sub-header">
+    <span class="sub-num num-s3">⑦</span>
+    <span class="sub-title">단원 학습 흐름</span>
+  </div>
+  <p class="desc-text">스트랜드별 주요 활동, 사고 전략, 자료를 기록하세요.</p>
+
+  <div class="table-scroll">
+  <table class="t-s3 row-actions-wrap" id="flowTable">
+    <thead>
+      <tr>
+        <th style="width:9%">차시</th>
+        <th style="width:18%">스트랜드<br>(탐구목록)</th>
+        <th style="width:33%">주요 활동</th>
+        <th style="width:20%">사고 전략</th>
+        <th style="width:20%">자료</th>
+      </tr>
+    </thead>
+    <tbody id="flowBody">
+      <tr class="">
+        <td><div style="text-align: center; min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">1</div></td>
+        <td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 56px; height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">﻿정직의 의미와 모습 탐구 (형태·Form)</div></td>
+        <td><div style="min-height: 56px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿정직의 지도를 펼쳐라
+﻿• 거짓말을 하는 이유 탐구 
+• 정직한 사람의 모습 이야기로 탐구
+ • '정직 지도' 개념 만들기</div></td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿W · H · E₁</div></td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr><tr class=""><td><div style="text-align: center; min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">2</div></td><td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 56px; height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">﻿정직과 거짓의 원인·결과 탐구 (원인·Causation)</div></td><td><div style="min-height: 56px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">정직의 나침반을 열어라
+﻿• 선택 갈림길 상황 판단 
+• '선의의 거짓말' 토론 
+• 정직/거짓 선택의 결과 비교</div></td><td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿E₁ · R · T</div></td><td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td></tr>
+      
+      <tr class="">
+        <td><div style="text-align: center; min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">3</div></td>
+        <td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 56px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">﻿정직한 삶을 살아가는 방법 (책임·Responsibility)﻿</div></td>
+        <td><div style="min-height: 56px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">정직의 섬을 향해 항해하라
+﻿• 생활 속 정직 행동 찾기 
+• 우리 반 정직 약속 만들기
+ • 민준이 편지 초안 쓰기﻿</div></td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿E₁ · E₂ · O</div></td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr><tr class=""><td><div style="text-align: center; min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">4</div></td><td class="strand-label has-value"><div style="text-align: center; font-weight: 700; color: rgb(26, 26, 26); min-height: 56px; height: 79px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">﻿정직의 가치 내면화·전이 (책임+원인 통합)</div></td><td><div style="min-height: 56px; height: 100px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿정직의 섬에서 행복하게 지내라
+﻿• 내 정직 경험 나누기 
+• 민준이 편지 완성·공유
+ • 정직 다짐 선언</div></td><td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(26, 26, 26);">﻿R · E₂ · O · T</div></td><td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td></tr>
+      
+      
+    </tbody>
+  </table>
+  </div><!-- /.table-scroll -->
+  
+  <div class="hint-box">💡 일반화(개념 정리) → 전이(새로운 상황 적용)는 반드시 구분하세요. 수행과제는 '전이하기' 단계에 위치합니다.</div>
+
+  <!-- ===== Page 5 ===== -->
+  <div class="page-break"></div>
+  <div class="page-label">3단계 계속</div>
+
+  <div class="sub-header">
+    <span class="sub-num num-s3">⑧</span>
+    <span class="sub-title">WHERETO 자기 점검 (Wiggins &amp; McTighe)</span>
+  </div>
+  <p class="desc-text">학습 경험이 아래 7가지 요소를 충족하는지 점검하세요.</p>
+
+  <div class="table-scroll">
+  <table class="t-s3">
+    <thead>
+      <tr>
+        <th style="width:6%">요소</th>
+        <th style="width:20%">의미</th>
+        <th style="width:44%">점검 질문</th>
+        <th style="width:30%">메모</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="whereto-letter">W</td>
+        <td class="whereto-meaning"><b>Where &amp; Why</b><br><span style="font-size:8pt;color:var(--gray-500);">(방향과 이유)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">학생이 단원의 방향·목표·평가 기준을 알고 있는가?<br>'왜 이것을 배우는가'를 이해하는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">H</td>
+        <td class="whereto-meaning"><b>Hook &amp; Hold</b><br><span style="font-size:8pt;color:var(--gray-500);">(몰입 유도)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">도입에서 학생의 흥미·호기심을 끌어내는 활동이 있는가?<br>학습 전반에 걸쳐 몰입이 유지되는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">E<sub>1</sub></td>
+        <td class="whereto-meaning"><b>Explore &amp; Experience</b><br><span style="font-size:8pt;color:var(--gray-500);">(탐색·경험)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">핵심 아이디어를 학생 스스로 탐구·경험할 기회가 있는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">R</td>
+        <td class="whereto-meaning"><b>Reflect, Rethink, Revise</b><br><span style="font-size:8pt;color:var(--gray-500);">(성찰·재고·수정)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">학생이 자신의 이해를 돌아보고 수정할 기회가 있는가?<br>오개념을 점검하고 재사고하는 활동이 포함되어 있는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">E<sub>2</sub></td>
+        <td class="whereto-meaning"><b>Evaluate</b><br><span style="font-size:8pt;color:var(--gray-500);">(자기 평가)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">학생이 자신의 학습 과정과 결과를 스스로 평가할 수 있는가?<br>형성 평가가 적절히 배치되어 있는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">T</td>
+        <td class="whereto-meaning"><b>Tailored</b><br><span style="font-size:8pt;color:var(--gray-500);">(개별화)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">학생의 개인차(흥미·수준·학습 양식)에 따라<br>활동이나 자료가 차별화되어 있는가?</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+      <tr>
+        <td class="whereto-letter">O</td>
+        <td class="whereto-meaning"><b>Organized</b><br><span style="font-size:8pt;color:var(--gray-500);">(조직·배열)</span></td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">학습 활동이 이해의 심화를 위해 최적의 순서로 배열되어 있는가?<br>(단순 시간순이 아닌 개념적 흐름 중심)</td>
+        <td><div style="min-height: 56px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">해당 차시 / 메모</div></td>
+      </tr>
+    </tbody>
+  </table>
+  </div><!-- /.table-scroll -->
+  <div class="hint-box">💡 WHERETO는 위긴스와 맥타이의 '이해중심교육과정(UbD)' 3단계에서 학습 경험을 설계·점검하는 틀입니다.</div>
+
+  <!-- ===== ⑨ 개념기반 단원 설계 자기 점검 ===== -->
+  <div class="sub-header" style="margin-top:24px;">
+    <span class="sub-num num-s3">⑨</span>
+    <span class="sub-title">개념기반 단원 설계 자기 점검 (Erickson &amp; Lanning)</span>
+  </div>
+  <p class="desc-text">단원 설계의 각 요소가 개념기반 탐구의 원칙에 부합하는지 점검하세요.</p>
+
+  <div class="table-scroll">
+  <table class="t-s3">
+    <thead>
+      <tr>
+        <th style="width:14%">설계 요소</th>
+        <th style="width:50%">점검 항목</th>
+        <th style="width:6%"><span style="font-size: 14px;">☐</span></th>
+        <th style="width:30%">메모</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">단원명</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">단원의 주제가 명확하게 드러나는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">개념 렌즈</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">사실 수준을 넘어 사고를 확장하는 상위 개념(매크로 개념)인가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">스트랜드</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">단원명과 명확히 관련된 하위 주제(소주제)로 구성되었는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td rowspan="3" style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">일반화</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">두 개 이상의 개념을 연결하는 완전한 문장인가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">고유명사·과거시제 동사가 없어 새로운 상황에 전이 가능한가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">너무 당연하지 않고 깊이 있는 통찰을 담고 있는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">안내 질문</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">사실적·개념적·논쟁적(도발적) 질문이 균형 있게 포함되는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">핵심 내용</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">일반화 도출을 뒷받침하는 필수 지식(사실·사례)이 선정되었는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">핵심 기능</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">교육과정 성취기준에 부합하는 기능·과정이 포함되는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">수행 과제</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">개념적 이해의 전이를 증명할 수 있는 과제인가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center;vertical-align:middle;font-size:8.5pt;">평가 기준</td>
+        <td style="padding:8px 10px;font-size:9pt;vertical-align:middle;">루브릭이 일반화·핵심 기능과 정렬되어 있는가?</td>
+        <td style="text-align:center;vertical-align:middle;"><span style="font-size: 14px;">☐</span></td>
+        <td><div style="min-height: 32px; height: 58px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;"></div></td>
+      </tr>
+    </tbody>
+  </table>
+  </div><!-- /.table-scroll -->
+  <div class="hint-box">💡 에릭슨과 래닝의 개념기반 단원 설계 9단계 기반 점검표입니다. 일반화에 고유명사나 과거시제가 포함되면 전이 가능성이 떨어집니다.</div>
+
+  <!-- ===== KPT ===== -->
+  <div class="sub-header" style="margin-top:24px;">
+    <span class="sub-num" style="background:var(--gray-700);">✎</span>
+    <span class="sub-title">사후 팀 성찰 (KPT)</span>
+  </div>
+
+  <table class="t-kpt">
+    <thead>
+      <tr>
+        <th style="width:33%;">Keep<br><span style="font-weight:normal;font-size:8pt;">잘 된 점</span></th>
+        <th style="width:34%;">Problem<br><span style="font-weight:normal;font-size:8pt;">보완할 점</span></th>
+        <th style="width:33%;">Try<br><span style="font-weight:normal;font-size:8pt;">다음 시도</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div style="min-height: 120px; height: 120px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">잘 된 점을 기록하세요</div></td>
+        <td><div style="min-height: 120px; height: 120px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">보완할 점을 기록하세요</div></td>
+        <td><div style="min-height: 120px; height: 120px; padding: 8px 10px; font-size: 9.5pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: rgb(153, 153, 153); font-style: italic;">다음에 시도할 것을 기록하세요</div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+
+  <!-- ===== Footer ===== -->
+  <div class="footer-bar">
+    <span class="left">룰루랄라 한기쌤</span>
+    <span class="right">개념기반수업설계 AI로 날개를 달다</span>
+  </div>
+
+</div>
+
+<!-- Toast -->
+
+
+<script>
+// ===== Row Counter =====
+let rowCounters = {};
+
+// ===== Auto-grow textareas =====
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target.tagName === 'TEXTAREA') {
+    autoGrow(e.target);
+    scheduleSave();
+  }
+});
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'checkbox') scheduleSave();
+});
+document.getElementById('cbciCheckAll').addEventListener('change', function() {
+  document.querySelectorAll('input[data-field^="cbci-ck-"]').forEach(cb => {
+    if (cb.type === 'checkbox') cb.checked = this.checked;
+  });
+  scheduleSave();
+});
+
+// Initialize all textareas
+function initAutoGrow() {
+  document.querySelectorAll('textarea').forEach(el => {
+    autoGrow(el);
+    if (!el.dataset.agInit) {
+      el.dataset.agInit = '1';
+      el.addEventListener('focus', () => autoGrow(el));
+    }
+  });
+}
+
+// ===== Example Panel Toggle =====
+function toggleExample() {
+  document.getElementById('examplePanel').classList.toggle('open');
+}
+
+// ===== Export Dropdown =====
+function toggleExportMenu() {
+  document.getElementById('exportDropdown').classList.toggle('open');
+}
+function closeExportMenu() {
+  document.getElementById('exportDropdown').classList.remove('open');
+}
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+  const wrap = document.querySelector('.export-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    closeExportMenu();
+  }
+});
+
+// ===== Toast =====
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ===== Add Generic Row =====
+function addRow(tbodyId, prefixes, colCount) {
+  const tbody = document.getElementById(tbodyId);
+  const tr = document.createElement('tr');
+
+  for (let i = 0; i < colCount; i++) {
+    const td = document.createElement('td');
+    if (i === colCount - 1 && tbodyId === 'basicInfoBody') {
+      td.className = 'cell-center';
+    }
+    const ta = document.createElement('textarea');
+    ta.className = 'autogrow';
+    ta.dataset.field = `${prefixes[i]}-${uid()}`;
+    ta.placeholder = '';
+    if (i === colCount - 1 && tbodyId === 'basicInfoBody') {
+      ta.style.textAlign = 'center';
+    }
+    td.appendChild(ta);
+    tr.appendChild(td);
+  }
+
+  tbody.appendChild(tr);
+  initAutoGrow();
+  showToast('행이 추가되었습니다');
+}
+
+// ===== Add Strand Row =====
+function addStrandRow() {
+  const tbody = document.getElementById('strandBody');
+  const num = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+
+  const tdName = document.createElement('td');
+  tdName.className = 'strand-label';
+  const taName = document.createElement('textarea');
+  taName.className = 'autogrow';
+  taName.placeholder = `스트랜드 ${num}`;
+  taName.dataset.field = `strand-name-${uid()}`;
+  taName.style.cssText = 'text-align:center;font-weight:700;color:#B87333;min-height:60px;';
+  tdName.appendChild(taName);
+  tr.appendChild(tdName);
+
+  const tdIdea = document.createElement('td');
+  const taIdea = document.createElement('textarea');
+  taIdea.className = 'autogrow';
+  taIdea.placeholder = '하위 아이디어(일반화) 입력';
+  taIdea.dataset.field = `strand-idea-${uid()}`;
+  taIdea.style.minHeight = '60px';
+  tdIdea.appendChild(taIdea);
+  tr.appendChild(tdIdea);
+
+  const tdQ = document.createElement('td');
+  const taQ = document.createElement('textarea');
+  taQ.className = 'autogrow';
+  taQ.placeholder = '안내 질문 2~4개 입력';
+  taQ.dataset.field = `strand-q-${uid()}`;
+  taQ.style.minHeight = '60px';
+  tdQ.appendChild(taQ);
+  tr.appendChild(tdQ);
+
+  tbody.appendChild(tr);
+  initAutoGrow();
+  showToast('스트랜드가 추가되었습니다');
+}
+
+// ===== Add Flow Row =====
+function addFlowRow() {
+  const tbody = document.getElementById('flowBody');
+  const num = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+
+  const fields = [
+    { prefix: 'flow-h', placeholder: `${num}`, style: 'text-align:center;min-height:56px;' },
+    { prefix: 'flow-strand', placeholder: '', style: 'min-height:56px;' },
+    { prefix: 'flow-act', placeholder: '주요 활동 입력', style: 'min-height:56px;' },
+    { prefix: 'flow-q', placeholder: '사고 전략', style: 'min-height:56px;' },
+    { prefix: 'flow-note', placeholder: '', style: 'min-height:56px;' }
+  ];
+
+  fields.forEach(f => {
+    const td = document.createElement('td');
+    const ta = document.createElement('textarea');
+    ta.className = 'autogrow';
+    ta.placeholder = f.placeholder;
+    ta.dataset.field = `${f.prefix}-${uid()}`;
+    ta.style.cssText = f.style;
+    td.appendChild(ta);
+    tr.appendChild(td);
+  });
+
+  tbody.appendChild(tr);
+  initAutoGrow();
+  showToast('차시가 추가되었습니다');
+}
+
+// ===== Local Storage Save/Load =====
+const STORAGE_KEY = 'cbci-web-worksheet-v1';
+let saveTimer = null;
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 1000);
+  document.getElementById('saveIcon').textContent = '⏳';
+  document.getElementById('saveText').textContent = '저장 중...';
+  document.getElementById('saveStatus').classList.remove('saved');
+}
+
+function saveData() {
+  const data = {};
+  document.querySelectorAll('textarea[data-field]').forEach(el => {
+    data[el.dataset.field] = el.value;
+  });
+  // Save checkbox states
+  document.querySelectorAll('input[type="checkbox"][data-field]').forEach(el => {
+    data[el.dataset.field] = el.checked;
+  });
+  // Save row structure (number of rows per dynamic table)
+  const rowStructure = {};
+  ['basicInfoBody', 'curriculumBody', 'strandBody', 'rubricBody', 'flowBody'].forEach(id => {
+    const tbody = document.getElementById(id);
+    if (tbody) {
+      rowStructure[id] = Array.from(tbody.rows).map(tr => {
+        return Array.from(tr.querySelectorAll('textarea[data-field]')).map(ta => ta.dataset.field);
+      });
+    }
+  });
+  data.__rowStructure__ = rowStructure;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    document.getElementById('saveIcon').textContent = '✅';
+    document.getElementById('saveText').textContent = '자동 저장됨';
+    document.getElementById('saveStatus').classList.add('saved');
+  } catch (e) {
+    document.getElementById('saveIcon').textContent = '⚠️';
+    document.getElementById('saveText').textContent = '저장 실패';
+  }
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+
+    // Restore row structure first (recreate dynamically added rows)
+    const rowStructure = data.__rowStructure__;
+    if (rowStructure) {
+      ['basicInfoBody', 'curriculumBody', 'strandBody', 'rubricBody', 'flowBody'].forEach(tbodyId => {
+        const tbody = document.getElementById(tbodyId);
+        const savedRows = rowStructure[tbodyId];
+        const config = typeof TABLE_CONFIG !== 'undefined' ? TABLE_CONFIG[tbodyId] : null;
+        if (!tbody || !savedRows || !config) return;
+
+        // Current rows already in HTML
+        const existingCount = tbody.rows.length;
+
+        // Add missing rows
+        for (let i = existingCount; i < savedRows.length; i++) {
+          const newTr = config.create(i + 1);
+          tbody.appendChild(newTr);
+        }
+
+        // Remap data-field attributes to match saved structure
+        Array.from(tbody.rows).forEach((tr, rowIdx) => {
+          if (!savedRows[rowIdx]) return;
+          const textareas = tr.querySelectorAll('textarea[data-field]');
+          savedRows[rowIdx].forEach((savedField, colIdx) => {
+            if (textareas[colIdx]) {
+              textareas[colIdx].dataset.field = savedField;
+            }
+          });
+        });
+      });
+    }
+    delete data.__rowStructure__;
+
+    // Restore field values
+    Object.entries(data).forEach(([field, value]) => {
+      const el = document.querySelector(`textarea[data-field="${field}"]`);
+      if (el) {
+        el.value = value;
+        autoGrow(el);
+      }
+      const cb = document.querySelector(`input[data-field="${field}"]`);
+      if (cb) cb.checked = value;
+    });
+    document.getElementById('saveIcon').textContent = '✅';
+    document.getElementById('saveText').textContent = '불러오기 완료';
+    document.getElementById('saveStatus').classList.add('saved');
+  } catch (e) {
+    console.warn('데이터 불러오기 실패:', e);
+  }
+}
+
+// ===== Reset =====
+function resetAll() {
+  if (!confirm('모든 입력 내용을 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) return;
+  document.querySelectorAll('textarea').forEach(el => {
+    el.value = '';
+    autoGrow(el);
+  });
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('saveIcon').textContent = '💾';
+  document.getElementById('saveText').textContent = '초기화됨';
+  document.getElementById('saveStatus').classList.remove('saved');
+  showToast('모든 내용이 초기화되었습니다');
+}
+
+// ===== Download HTML =====
+function downloadHTML() {
+  // Clone the document
+  const clone = document.documentElement.cloneNode(true);
+
+  // Remove toolbar, no-print elements, and row action buttons from clone
+  clone.querySelectorAll('.toolbar, .no-print, .toast, .row-actions').forEach(el => el.remove());
+
+  // Replace textareas with their values as styled divs
+  clone.querySelectorAll('textarea').forEach(ta => {
+    const div = document.createElement('div');
+    div.style.cssText = ta.style.cssText || '';
+    div.style.padding = '8px 10px';
+    div.style.fontSize = '9.5pt';
+    div.style.lineHeight = '1.65';
+    div.style.whiteSpace = 'pre-wrap';
+    div.style.wordBreak = 'break-word';
+    div.style.minHeight = ta.style.minHeight || '48px';
+
+    // Get current value from the original document
+    const field = ta.dataset.field;
+    const originalTa = document.querySelector(`textarea[data-field="${field}"]`);
+    const val = originalTa ? originalTa.value : ta.value;
+
+    if (val) {
+      div.textContent = val;
+      div.style.color = '#1a1a1a';
+    } else {
+      div.textContent = ta.placeholder || '';
+      div.style.color = '#999';
+      div.style.fontStyle = 'italic';
+    }
+    ta.parentNode.replaceChild(div, ta);
+  });
+
+  // Replace checkboxes
+  clone.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    const span = document.createElement('span');
+    const field = cb.dataset.field;
+    const originalCb = document.querySelector(`input[data-field="${field}"]`);
+    span.textContent = (originalCb && originalCb.checked) ? '☑' : '☐';
+    span.style.fontSize = '14px';
+    cb.parentNode.replaceChild(span, cb);
+  });
+
+  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  const projectName = document.querySelector('textarea[data-field="project-name"]')?.value || '개념기반_프로젝트_설계';
+  const date = new Date().toISOString().slice(0, 10);
+  a.download = `${projectName.replace(/\s+/g, '_')}_${date}.html`;
+  a.href = url;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('HTML 파일이 다운로드되었습니다');
+}
+
+// ===== Print / PDF =====
+function printPDF() {
+  window.print();
+}
+
+// ===== Print Blank PDF (index.html) =====
+function printBlankPDF() {
+  // Create a hidden iframe to load index.html and print it
+  let iframe = document.getElementById('printFrame');
+  if (iframe) iframe.remove();
+
+  iframe = document.createElement('iframe');
+  iframe.id = 'printFrame';
+  iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:210mm;height:297mm;border:none;';
+  document.body.appendChild(iframe);
+
+  iframe.onload = function() {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (e) {
+      // Cross-origin fallback: open in new tab
+      window.open('index.html', '_blank');
+    }
+    // Clean up after a delay
+    setTimeout(() => { if (iframe.parentNode) iframe.remove(); }, 3000);
+  };
+
+  iframe.src = 'index.html';
+  showToast('인쇄용 빈 양식을 불러오는 중...');
+}
+
+// ===== Row Actions System =====
+let rowIdCounter = Date.now();
+function uid() { return 'r' + (rowIdCounter++); }
+
+// Table config: defines how to create a new row for each table type
+const TABLE_CONFIG = {
+  basicInfoBody: {
+    prefixes: ['subject','code','content','hours'],
+    create(num) {
+      const tr = document.createElement('tr');
+      const cols = [
+        { prefix: 'subject', placeholder: '', style: '' },
+        { prefix: 'code', placeholder: '', style: '' },
+        { prefix: 'content', placeholder: '', style: '' },
+        { prefix: 'hours', placeholder: '', style: 'text-align:center;', tdClass: 'cell-center' }
+      ];
+      cols.forEach(c => {
+        const td = document.createElement('td');
+        if (c.tdClass) td.className = c.tdClass;
+        const ta = document.createElement('textarea');
+        ta.className = 'autogrow';
+        ta.dataset.field = `${c.prefix}-${uid()}`;
+        ta.placeholder = c.placeholder;
+        if (c.style) ta.style.cssText = c.style;
+        td.appendChild(ta);
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+  },
+  curriculumBody: {
+    create(num) {
+      const tr = document.createElement('tr');
+      ['cur-subj','cur-idea','cur-know','cur-do','cur-be'].forEach(p => {
+        const td = document.createElement('td');
+        const ta = document.createElement('textarea');
+        ta.className = 'autogrow';
+        ta.dataset.field = `${p}-${uid()}`;
+        td.appendChild(ta);
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+  },
+  strandBody: {
+    create(num) {
+      const tr = document.createElement('tr');
+      const tdName = document.createElement('td');
+      tdName.className = 'strand-label';
+      const taName = document.createElement('textarea');
+      taName.className = 'autogrow';
+      taName.placeholder = `스트랜드 ${num}`;
+      taName.dataset.field = `strand-name-${uid()}`;
+      taName.style.cssText = 'text-align:center;font-weight:700;color:#B87333;min-height:60px;';
+      taName.addEventListener('input', function() { updateStrandBg(tdName); });
+      tdName.appendChild(taName);
+      tr.appendChild(tdName);
+
+      const tdIdea = document.createElement('td');
+      const taIdea = document.createElement('textarea');
+      taIdea.className = 'autogrow';
+      taIdea.placeholder = '하위 아이디어(일반화) 입력';
+      taIdea.dataset.field = `strand-idea-${uid()}`;
+      taIdea.style.minHeight = '60px';
+      tdIdea.appendChild(taIdea);
+      tr.appendChild(tdIdea);
+
+      const tdQ = document.createElement('td');
+      const taQ = document.createElement('textarea');
+      taQ.className = 'autogrow';
+      taQ.placeholder = '안내 질문 2~4개 입력';
+      taQ.dataset.field = `strand-q-${uid()}`;
+      taQ.style.minHeight = '60px';
+      tdQ.appendChild(taQ);
+      tr.appendChild(tdQ);
+      return tr;
+    }
+  },
+  rubricBody: {
+    create(num) {
+      const tr = document.createElement('tr');
+      [
+        { p: 'rubric-item', ph: `평가 요소 ${num}` },
+        { p: 'rubric-good', ph: '잘함 기준' },
+        { p: 'rubric-avg', ph: '보통 기준' },
+        { p: 'rubric-low', ph: '노력 요함 기준' }
+      ].forEach(c => {
+        const td = document.createElement('td');
+        const ta = document.createElement('textarea');
+        ta.className = 'autogrow';
+        ta.dataset.field = `${c.p}-${uid()}`;
+        ta.placeholder = c.ph;
+        td.appendChild(ta);
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+  },
+  flowBody: {
+    create(num) {
+      const tr = document.createElement('tr');
+      [
+        { prefix: 'flow-h', placeholder: `${num}`, style: 'text-align:center;min-height:56px;' },
+        { prefix: 'flow-strand', placeholder: '', style: 'min-height:56px;' },
+        { prefix: 'flow-act', placeholder: '주요 활동 입력', style: 'min-height:56px;' },
+        { prefix: 'flow-q', placeholder: '사고 전략', style: 'min-height:56px;' },
+        { prefix: 'flow-note', placeholder: '', style: 'min-height:56px;' }
+      ].forEach(f => {
+        const td = document.createElement('td');
+        const ta = document.createElement('textarea');
+        ta.className = 'autogrow';
+        ta.placeholder = f.placeholder;
+        ta.dataset.field = `${f.prefix}-${uid()}`;
+        ta.style.cssText = f.style;
+        if (f.prefix === 'flow-strand') {
+          td.className = 'strand-label';
+          ta.style.cssText = 'text-align:center;font-weight:700;color:#B87333;min-height:56px;';
+          ta.addEventListener('input', function() { updateStrandBg(td); });
+        }
+        td.appendChild(ta);
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+  }
+};
+
+// Create action buttons for a row
+function createRowActions(tr, tbody) {
+  const div = document.createElement('div');
+  div.className = 'row-actions no-print';
+
+  const btnUp = document.createElement('button');
+  btnUp.className = 'row-act-btn';
+  btnUp.title = '위로 이동';
+  btnUp.innerHTML = '▲';
+  btnUp.onclick = (e) => { e.stopPropagation(); moveRow(tr, tbody, -1); };
+
+  const btnInsert = document.createElement('button');
+  btnInsert.className = 'row-act-btn act-insert';
+  btnInsert.title = '아래에 행 삽입';
+  btnInsert.innerHTML = '＋';
+  btnInsert.onclick = (e) => { e.stopPropagation(); insertRowBelow(tr, tbody); };
+
+  const btnDelete = document.createElement('button');
+  btnDelete.className = 'row-act-btn act-delete';
+  btnDelete.title = '이 행 삭제';
+  btnDelete.innerHTML = '×';
+  btnDelete.onclick = (e) => { e.stopPropagation(); deleteRow(tr, tbody); };
+
+  const btnDown = document.createElement('button');
+  btnDown.className = 'row-act-btn';
+  btnDown.title = '아래로 이동';
+  btnDown.innerHTML = '▼';
+  btnDown.onclick = (e) => { e.stopPropagation(); moveRow(tr, tbody, 1); };
+
+  div.appendChild(btnUp);
+  div.appendChild(btnInsert);
+  div.appendChild(btnDelete);
+  div.appendChild(btnDown);
+
+  // Append to last td
+  const lastTd = tr.cells[tr.cells.length - 1];
+  lastTd.appendChild(div);
+}
+
+// Move a row up (-1) or down (+1)
+function moveRow(tr, tbody, direction) {
+  const rows = Array.from(tbody.rows);
+  const idx = rows.indexOf(tr);
+  const targetIdx = idx + direction;
+  if (targetIdx < 0 || targetIdx >= rows.length) return;
+
+  if (direction === -1) {
+    tbody.insertBefore(tr, rows[targetIdx]);
+  } else {
+    tbody.insertBefore(tr, rows[targetIdx].nextSibling);
+  }
+  scheduleSave();
+  showToast('행이 이동되었습니다');
+}
+
+// Insert a new row below the given row
+function insertRowBelow(tr, tbody) {
+  const tbodyId = tbody.id;
+  const config = TABLE_CONFIG[tbodyId];
+  if (!config) return;
+
+  const rows = Array.from(tbody.rows);
+  const idx = rows.indexOf(tr);
+  const newTr = config.create(idx + 2);
+  createRowActions(newTr, tbody);
+
+  if (tr.nextSibling) {
+    tbody.insertBefore(newTr, tr.nextSibling);
+  } else {
+    tbody.appendChild(newTr);
+  }
+
+  initAutoGrow();
+  scheduleSave();
+  showToast('행이 삽입되었습니다');
+}
+
+// Delete a row (with confirmation)
+function deleteRow(tr, tbody) {
+  if (tbody.rows.length <= 1) {
+    showToast('마지막 행은 삭제할 수 없습니다');
+    return;
+  }
+  if (!confirm('이 행을 삭제하시겠습니까?')) return;
+  tr.remove();
+  scheduleSave();
+  showToast('행이 삭제되었습니다');
+}
+
+// Attach row actions to all existing rows in dynamic tables
+function initRowActions() {
+  const tableIds = ['basicInfoBody', 'curriculumBody', 'strandBody', 'rubricBody', 'flowBody'];
+  tableIds.forEach(tbodyId => {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    Array.from(tbody.rows).forEach(tr => {
+      // Skip if already has actions
+      if (tr.querySelector('.row-actions')) return;
+      createRowActions(tr, tbody);
+    });
+  });
+}
+
+// === PC: JS hover with delayed hide ===
+// CSS :hover 대신 JS로 관리하여 absolute 버튼으로 이동 시에도 유지
+(function() {
+  let hoverRow = null;
+  let hideTimer = null;
+
+  function showActions(tr) {
+    if (hoverRow && hoverRow !== tr) hoverRow.classList.remove('row-hover');
+    clearTimeout(hideTimer);
+    tr.classList.add('row-hover');
+    hoverRow = tr;
+  }
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function() {
+      if (hoverRow) { hoverRow.classList.remove('row-hover'); hoverRow = null; }
+    }, 250);
+  }
+
+  // 이벤트 위임: 테이블 tbody 단위
+  document.querySelectorAll('.row-actions-wrap tbody').forEach(function(tbody) {
+    tbody.addEventListener('mouseenter', function(e) {
+      var tr = e.target.closest ? e.target.closest('tr') : null;
+      if (tr && tbody.contains(tr)) showActions(tr);
+    }, true);
+
+    tbody.addEventListener('mouseover', function(e) {
+      var tr = e.target.closest ? e.target.closest('tr') : null;
+      if (tr && tbody.contains(tr)) showActions(tr);
+    });
+
+    tbody.addEventListener('mouseleave', function() {
+      scheduleHide();
+    });
+  });
+
+  // row-actions 버튼 영역에 마우스 진입하면 숨기기 취소
+  document.addEventListener('mouseover', function(e) {
+    if (e.target.closest && e.target.closest('.row-actions')) {
+      clearTimeout(hideTimer);
+    }
+  });
+  document.addEventListener('mouseout', function(e) {
+    if (e.target.closest && e.target.closest('.row-actions')) {
+      var related = e.relatedTarget;
+      if (!related || !related.closest || !related.closest('.row-actions')) {
+        scheduleHide();
+      }
+    }
+  });
+})();
+
+// === Mobile: touch toggle row-active ===
+let activeRow = null;
+document.addEventListener('touchstart', function(e) {
+  const tr = e.target.closest('.row-actions-wrap tbody tr');
+  if (tr) {
+    if (activeRow && activeRow !== tr) activeRow.classList.remove('row-active');
+    tr.classList.toggle('row-active');
+    activeRow = tr.classList.contains('row-active') ? tr : null;
+  } else {
+    if (activeRow) {
+      activeRow.classList.remove('row-active');
+      activeRow = null;
+    }
+  }
+}, { passive: true });
+
+// Patch existing add functions to include row actions
+const _origAddRow = addRow;
+addRow = function(tbodyId, prefixes, colCount) {
+  _origAddRow(tbodyId, prefixes, colCount);
+  const tbody = document.getElementById(tbodyId);
+  const lastRow = tbody.rows[tbody.rows.length - 1];
+  if (lastRow && !lastRow.querySelector('.row-actions')) {
+    createRowActions(lastRow, tbody);
+  }
+};
+
+const _origAddStrandRow = addStrandRow;
+addStrandRow = function() {
+  _origAddStrandRow();
+  const tbody = document.getElementById('strandBody');
+  const lastRow = tbody.rows[tbody.rows.length - 1];
+  if (lastRow && !lastRow.querySelector('.row-actions')) {
+    createRowActions(lastRow, tbody);
+  }
+};
+
+const _origAddFlowRow = addFlowRow;
+addFlowRow = function() {
+  _origAddFlowRow();
+  const tbody = document.getElementById('flowBody');
+  const lastRow = tbody.rows[tbody.rows.length - 1];
+  if (lastRow && !lastRow.querySelector('.row-actions')) {
+    createRowActions(lastRow, tbody);
+  }
+};
+
+// ===== Strand label: 입력 시 배경색 활성화 =====
+function updateStrandBg(td) {
+  const ta = td.querySelector('textarea');
+  if (!ta) return;
+  td.classList.toggle('has-value', ta.value.trim().length > 0);
+}
+function initStrandBg() {
+  document.querySelectorAll('.strand-label').forEach(function(td) {
+    updateStrandBg(td);
+    const ta = td.querySelector('textarea');
+    if (ta) ta.addEventListener('input', function() { updateStrandBg(td); });
+  });
+}
+
+// ===== Init =====
+window.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  initAutoGrow();
+  initRowActions();
+  initStrandBg();
+});
+</script>
+
+
+
+<a id="bottomBar" style="position: fixed; bottom: -40px; left: 0px; z-index: 9999; transform: translateX(-50%); background-color: transparent; border-radius: 5px 5px 0px 0px; opacity: 0.3; padding: 5px; transition: 0.3s; cursor: pointer; max-height: 100px; max-width: 45px;"><img src="chrome-extension://kobncfkmjelbefaoohoblamnbackjggk/icon/icon_32.png" style="width: 32px; height: 32px;"></a><cortex-ui></cortex-ui></body></html>
